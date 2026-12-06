@@ -6,59 +6,63 @@
 
 _Modelo: gemini-3.1-flash-lite_
 
-Como Scrum Master, organizei o backlog da **Versão 0.1 (MVP)** do Sistema de Gestão Hospitalar (HIS). O foco desta versão é estabelecer a fundação técnica (infraestrutura e segurança) e o ciclo assistencial básico de Urgência, garantindo a rastreabilidade e a conformidade exigidas.
+Como Scrum Master, organizei o backlog da **Versão 0.1 (MVP)** do Sistema de Gestão Hospitalar (HIS). O foco desta versão é estabelecer a fundação técnica, a segurança (RBAC) e o fluxo clínico básico de Urgência, garantindo a integridade dos dados desde o primeiro dia.
 
 ---
 
-### Backlog Versão 0.1: Fundação e Ciclo de Urgência
+### Backlog do Produto (Versão 0.1)
 
 | ID | História de Utilizador | Prioridade | Sprint |
 | :--- | :--- | :--- | :--- |
-| **US01** | Como Admin, quero configurar perfis RBAC para garantir acesso restrito. | Alta | S1 |
-| **US02** | Como Rececionista, quero admitir um paciente (mesmo desconhecido) na Urgência. | Alta | S1 |
-| **US03** | Como Enfermeiro, quero realizar a triagem com classificação de risco. | Alta | S1 |
-| **US04** | Como Médico, quero registar a evolução clínica e prescrever medicação. | Alta | S2 |
-| **US05** | Como Enfermeiro, quero checar a administração de medicação prescrita. | Alta | S2 |
-| **US06** | Como Auditor, quero consultar a trilha de auditoria de qualquer ação clínica. | Média | S3 |
-| **US07** | Como Médico, quero dar alta clínica ao paciente com resumo de alta. | Média | S3 |
+| **US01** | Como Administrador, quero gerir utilizadores e perfis (RBAC) para garantir o acesso seguro. | Alta | 1 |
+| **US02** | Como Rececionista, quero admitir um paciente (identificado ou desconhecido) na Urgência. | Alta | 1 |
+| **US03** | Como Enfermeiro, quero realizar a triagem de risco (Manchester) e registar sinais vitais. | Alta | 1 |
+| **US04** | Como Médico, quero visualizar a fila de espera da Urgência por prioridade. | Alta | 2 |
+| **US05** | Como Médico, quero registar a anamnese e prescrever medicação básica. | Alta | 2 |
+| **US06** | Como Enfermeiro, quero visualizar prescrições e registar a administração de fármacos. | Alta | 2 |
+| **US07** | Como Auditor, quero aceder à trilha de auditoria (Audit Trail) de ações críticas. | Média | 3 |
 
 ---
 
-### Detalhamento das Sprints e Critérios de Aceitação
+### Detalhamento das Sprints
 
-#### Sprint 1: Infraestrutura, Segurança e Admissão
-*   **US01 (RBAC):**
-    *   Criação de papéis: Admin, Médico, Enfermeiro, Rececionista.
-    *   Critério: O sistema bloqueia acesso a funcionalidades não permitidas ao perfil logado.
-*   **US02 (Admissão):**
-    *   Registo de paciente com campos obrigatórios e opção "Paciente Desconhecido".
-    *   Critério: O sistema gera um ID de episódio único e permite a futura fusão de prontuários.
-*   **US03 (Triagem):**
-    *   Registo de sinais vitais e escala de Manchester.
-    *   Critério: A triagem altera o estado do episódio para "Aguardando Médico" e ordena a fila por prioridade.
+#### Sprint 1: Fundação e Admissão (Duração: 2 semanas)
+*   **Foco:** Infraestrutura base (Spring Boot/PostgreSQL), segurança e fluxo de entrada.
+*   **Critérios de Aceitação (US01):**
+    *   O sistema deve impedir acesso a funcionalidades sem autenticação.
+    *   Cada utilizador deve ter um perfil único (Médico, Enfermeiro, Rececionista).
+    *   Tentativas de acesso não autorizado devem ser registadas nos logs.
+*   **Critérios de Aceitação (US02):**
+    *   Permitir criação de ficha com dados mínimos (Nome/ID) ou "Paciente Desconhecido".
+    *   O sistema deve gerar um número de episódio único e imutável.
 
-#### Sprint 2: Ciclo Assistencial (Prescrição e Execução)
-*   **US04 (Prescrição Médica):**
-    *   Interface para anamnese e prescrição de fármacos.
-    *   Critério: A prescrição só é validada se estiver associada a um episódio ativo.
-*   **US05 (Administração de Medicação):**
-    *   Interface para o enfermeiro confirmar a administração.
-    *   Critério: O sistema impede a administração sem prescrição ativa e regista o utilizador/timestamp.
+#### Sprint 2: Fluxo Clínico de Urgência (Duração: 2 semanas)
+*   **Foco:** Jornada clínica básica, prescrição e administração.
+*   **Critérios de Aceitação (US03):**
+    *   O sistema deve bloquear a triagem se os sinais vitais obrigatórios não forem preenchidos.
+    *   A classificação de risco deve alterar automaticamente a cor do registo na fila.
+*   **Critérios de Aceitação (US05/US06):**
+    *   A prescrição médica deve exigir assinatura digital/eletrónica.
+    *   O enfermeiro só pode visualizar a medicação após a prescrição estar validada pelo médico.
+    *   O sistema deve impedir a administração de medicação sem prescrição ativa.
 
-#### Sprint 3: Auditoria e Desfecho
-*   **US06 (Trilha de Auditoria):**
-    *   Registo imutável de ações (quem, quando, o quê, dados anteriores/novos).
-    *   Critério: Logs acessíveis apenas para o perfil de Auditoria/Direção.
-*   **US07 (Alta Clínica):**
-    *   Finalização do episódio.
-    *   Critério: O sistema bloqueia novas prescrições para o episódio após a alta e dispara o evento `AltaMedicaRegistada`.
+#### Sprint 3: Governação e Auditoria (Duração: 2 semanas)
+*   **Foco:** Conformidade, logs e estabilidade.
+*   **Critérios de Aceitação (US07):**
+    *   Toda a alteração em prontuários deve gerar um registo com: `User_ID`, `Timestamp`, `Ação`, `Valor_Anterior` e `Valor_Novo`.
+    *   O auditor deve conseguir filtrar logs por período e por utilizador.
 
 ---
 
-### Notas de Implementação (Scrum Master)
-1.  **Comunicação:** As equipas de Backend (Java/Spring) e Frontend (Angular) devem alinhar o contrato da API (Swagger/OpenAPI) antes do início da Sprint 1.
-2.  **Qualidade:** Todos os critérios de aceitação devem ser validados via testes de integração automatizados (JUnit/Cypress).
-3.  **Segregação:** A regra de *Segregation of Duties* (SoD) será aplicada desde a Sprint 1, garantindo que o perfil que prescreve não é o mesmo que audita.
+### Critérios de Aceitação Gerais (Obrigatórios para todas as US)
+1.  **Rastreabilidade:** Todas as ações devem estar ligadas a um `correlation_id` para rastreio de logs.
+2.  **Segurança:** O sistema deve implementar *Least Privilege* (o utilizador só vê o que é estritamente necessário para a sua função).
+3.  **UI/UX:** A interface deve seguir o padrão de cores de prioridade (Manchester) e ser responsiva para tablets/desktops.
+4.  **Performance:** O tempo de resposta para carregamento da fila de urgência não deve exceder 2 segundos.
+
+---
+
+**Nota do Scrum Master:** A priorização foi definida para garantir que o "coração" do hospital (a Urgência) seja funcional e seguro antes de avançarmos para módulos complexos como faturação ou gestão de stocks. A equipa deve focar-se na **integridade transacional (ACID)** em todas as tarefas de escrita.
 
 ---
 
@@ -66,68 +70,66 @@ Como Scrum Master, organizei o backlog da **Versão 0.1 (MVP)** do Sistema de Ge
 
 _Modelo: gemini-3.1-flash-lite_
 
-Como Arquiteto de Software, apresento a proposta de arquitetura para o Sistema de Gestão Hospitalar (HIS), focada em modularidade, integridade transacional e escalabilidade, seguindo rigorosamente a stack recomendada.
-
----
+Como Arquiteto de Software, apresento a proposta de arquitetura para o Sistema de Gestão Hospitalar (HIS), focada em modularidade, resiliência e conformidade com as exigências de um hospital público.
 
 ### 1. Stack Tecnológica (Proporcional e Robusta)
 
-Para garantir a manutenção preventiva e a análise crítica, a stack foi selecionada para equilibrar o rigor clínico com a agilidade operacional:
+A escolha baseia-se na necessidade de consistência transacional (ACID) e escalabilidade operacional.
 
-*   **Backend:** Java 21 + Spring Boot (Modular Monolith).
-*   **Frontend:** Angular (TypeScript) para interfaces clínicas complexas.
-*   **Persistência Relacional:** **Supabase (PostgreSQL)** para dados transacionais (ACID), prontuários e auditoria.
-*   **Persistência NoSQL/Logs:** **MongoDB Atlas** para logs de auditoria imutáveis, sinais vitais em tempo real e documentos clínicos semiestruturados.
-*   **Cache e Mensageria:** Redis (Sessões/Rate Limiting) e RabbitMQ (Eventos de domínio/Integração).
-*   **Observabilidade:** Prometheus + Grafana.
+*   **Backend:** Java 21 + Spring Boot 3.x (Arquitetura Modular Monolith).
+*   **Frontend:** Angular 17+ (TypeScript) para interfaces administrativas e clínicas densas.
+*   **Banco de Dados Principal:** PostgreSQL (Supabase como camada de gestão/API).
+*   **Cache/Filas:** Redis (Sessões, rate limiting e painéis de senhas).
+*   **Mensageria:** RabbitMQ (Comunicação assíncrona entre módulos: ex: `AltaMedica` -> `Higienizacao`).
+*   **Observabilidade:** Prometheus + Grafana (Monitorização de saúde do sistema).
+*   **BI:** Apache Superset (Data Mart analítico segregado).
 
 ---
 
 ### 2. Arquitetura em Camadas (Modular Monolith)
 
-A estrutura é organizada por *Bounded Contexts* (Domínios), garantindo que a lógica de negócio de um setor não contamine o outro, permitindo a extração futura para microsserviços.
+A estrutura é organizada por *Bounded Contexts* (Domínios), garantindo que a lógica de um módulo não contamine o outro.
 
-#### A. Camada de Apresentação (Interface)
-*   **Angular SPA:** Componentes reutilizáveis para prontuários, triagem (Manchester) e dashboards.
-*   **Comunicação:** REST APIs protegidas por JWT e RBAC (Role-Based Access Control).
+#### A. Camada de Apresentação (UI)
+*   **Angular SPA:** Componentes reutilizáveis para formulários clínicos complexos e dashboards de triagem.
+*   **Comunicação:** REST API protegida por JWT e RBAC (Role-Based Access Control).
 
-#### B. Camada de Aplicação (Orquestração)
-*   **Services:** Implementação das Máquinas de Estado (ex: `FluxoPacienteService`, `WorkflowCompraService`).
-*   **Event Dispatcher:** Publicação de eventos de domínio (ex: `AltaMedicaRegistada`) para o RabbitMQ.
+#### B. Camada de Aplicação (Backend - Spring Boot)
+*   **API Gateway/Controller:** Ponto único de entrada com validação de segurança.
+*   **Services:** Orquestração de regras de negócio (ex: `FluxoTriagemService`).
+*   **State Machines:** Implementação via biblioteca (ex: Spring State Machine) para garantir que um paciente não salte estados (ex: `AGUARDANDO_TRIAGEM` -> `EM_ATENDIMENTO`).
 
-#### C. Camada de Domínio (Core Business)
-*   **Entidades:** Regras de negócio puras (ex: `Paciente`, `Leito`, `Prescricao`, `Escala`).
-*   **State Machines:** Controle rigoroso de transições de estado para evitar erros clínicos ou administrativos.
+#### C. Camada de Domínio (Regras de Negócio)
+*   **Entidades:** Modelagem rica (DDD - Domain Driven Design).
+*   **Eventos de Domínio:** Publicação de eventos internos para desacoplamento (ex: `PacienteInternadoEvent`).
 
-#### D. Camada de Infraestrutura (Persistência e Integração)
-*   **Repositórios (Supabase/PostgreSQL):** Gestão de dados relacionais críticos (finanças, RH, escalas).
-*   **Repositórios (MongoDB Atlas):** Armazenamento de logs de auditoria (imutáveis) e telemetria de sinais vitais.
-*   **Adapters:** Integração com equipamentos médicos via HL7/FHIR.
-
----
-
-### 3. Limites e Regras de Segurança (SoD)
-
-Para garantir a **Segregação de Funções (SoD)** e a **Trilha de Auditoria**, aplicamos os seguintes limites:
-
-1.  **Isolamento de Contexto:** O módulo de "Compras" não tem acesso direto às tabelas de "Prontuário Clínico". A comunicação ocorre via eventos assíncronos.
-2.  **Auditoria Imutável:** Toda alteração de estado (ex: alteração de prescrição ou aprovação de compra) é escrita simultaneamente no PostgreSQL (transação) e no MongoDB (log de auditoria com `correlation_id`).
-3.  **Break-the-Glass:** Endpoint específico com *middleware* de segurança que permite acesso emergencial, registando obrigatoriamente a justificativa e disparando alerta imediato para a Auditoria Interna.
-4.  **Persistência Híbrida:**
-    *   **PostgreSQL (Supabase):** Consistência forte para inventário, escalas e dados financeiros.
-    *   **MongoDB Atlas:** Alta performance para logs de auditoria e dados de sensores (IoT hospitalar).
+#### D. Camada de Persistência (Dados)
+*   **PostgreSQL:**
+    *   **Schema Relacional:** Dados transacionais (Pacientes, Prescrições, Escalas).
+    *   **JSONB:** Armazenamento de formulários clínicos dinâmicos que variam por especialidade.
+    *   **Particionamento:** Tabelas de `AuditTrail` e `SinaisVitais` particionadas por data.
 
 ---
 
-### 4. Fluxo de Dados e Eventos
+### 3. Limites e Segregação de Funções (SoD)
 
-1.  **Ação do Utilizador:** O médico prescreve medicação.
-2.  **Transação:** O Spring Boot valida a regra de negócio (ex: interação medicamentosa) e grava no **Supabase**.
-3.  **Evento:** O sistema publica o evento `PrescricaoCriada` no **RabbitMQ**.
-4.  **Consumo:** A Farmácia e a Enfermagem recebem o evento para atualizar os seus respetivos estados (baixa de stock e aprazamento).
-5.  **Observabilidade:** O **Prometheus** monitoriza a latência da transação e o **Grafana** exibe o tempo de resposta do sistema em tempo real.
+Para cumprir a regra de **Segregação de Funções**, a arquitetura impõe limites rígidos:
 
-Esta arquitetura garante que, se o volume de dados da Urgência crescer exponencialmente, podemos escalar o módulo de Urgência isoladamente, mantendo a integridade do restante do sistema hospitalar.
+1.  **Isolamento de Contexto:** O módulo de `Compras/Financeiro` não possui acesso às tabelas de `Prontuário Clínico`. A comunicação ocorre apenas via eventos ou APIs de leitura anonimizada.
+2.  **Trilha de Auditoria (Audit Trail):** Implementada via *Aspect-Oriented Programming* (AOP) no Spring, capturando automaticamente quem, quando e o que foi alterado em qualquer entidade crítica.
+3.  **Break-the-Glass:** Serviço de segurança que permite acesso de emergência a dados restritos, disparando um log de auditoria de alta prioridade para a `Auditoria Interna`.
+
+---
+
+### 4. Fluxo de Integração (Exemplo: Alta Hospitalar)
+
+1.  **Médico** regista `Alta Médica` no sistema.
+2.  **Serviço de Alta** publica o evento `AltaMedicaRegistada` no **RabbitMQ**.
+3.  **Módulo de Limpeza** consome o evento e altera o estado do leito para `AGUARDANDO_HIGIENIZACAO`.
+4.  **Módulo Financeiro** consome o evento para fechar a conta do episódio (se aplicável).
+5.  **Audit Log** regista a transação completa para fins de conformidade legal.
+
+Esta arquitetura garante que, se no futuro o módulo de `Urgência` precisar de escalar isoladamente, ele pode ser extraído para um microsserviço sem alterar a lógica central do restante do hospital.
 
 ---
 
@@ -135,95 +137,91 @@ Esta arquitetura garante que, se o volume de dados da Urgência crescer exponenc
 
 _Modelo: gemini-3.1-flash-lite_
 
-Este plano de implementação organiza o desenvolvimento do Sistema de Gestão Hospitalar (HIS) em fases lógicas, respeitando a arquitetura de **Monólito Modular** e os requisitos de **segregação de funções (SoD)** e **auditoria**.
+Este plano de implementação organiza o desenvolvimento do Sistema de Gestão Hospitalar (HIS) em fases lógicas, respeitando a arquitetura de **Monólito Modular** e os requisitos de **segregação de funções (SoD)**.
 
 ---
 
 ### 1. Estrutura de Diretórios (Modular Monolith)
-A organização do código deve refletir os domínios de negócio para facilitar a futura extração para microsserviços.
+A estrutura deve garantir o isolamento dos contextos (Bounded Contexts) para permitir a extração futura para microsserviços.
 
 ```text
 /src
   /modules
-    /urgencia          # Fluxo de triagem, admissão e observação
-    /ambulatorio       # Consultas externas e agendamentos
-    /internamento      # Gestão de camas, bloco e UCI
-    /mdt               # Laboratório, imagiologia e farmácia
-    /erp               # RH, Financeiro, Compras e Logística
-    /governance        # Auditoria, Jurídico e Ética
-  /shared
-    /infrastructure    # Database, Redis, RabbitMQ, Logger
-    /security          # RBAC/ABAC, JWT, AuditTrail Interceptor
-  /config              # Variáveis de ambiente e healthchecks
+    /urgencia          # Fluxo de triagem e atendimento agudo
+    /internamento      # Gestão de leitos, cirurgias e alta
+    /mdt               # Laboratório, Imagiologia e Farmácia
+    /administrativo    # RH, Finanças, Compras e Logística
+    /governanca        # Auditoria, Jurídico e BI
+    /shared            # Kernel: Auth, Logging, EventBus, AuditTrail
+  /infrastructure      # Configuração de DB, Redis, RabbitMQ
 ```
 
 ---
 
 ### 2. Plano de Implementação (Fases)
 
-#### Fase 1: Fundação e Segurança (Sprint 1-2)
-*   **Objetivo:** Estabelecer a base transacional e o controlo de acesso.
+#### Fase 1: Fundação e Segurança (Kernel)
+*   **Objetivo:** Estabelecer a base de autenticação, RBAC e rastreabilidade.
 *   **Entregáveis:**
-    *   Setup de PostgreSQL com esquema de auditoria (tabelas de log imutáveis).
-    *   Implementação do middleware de autenticação (RBAC/ABAC) baseado nos perfis definidos.
-    *   Configuração do *Audit Trail* (interceptador que captura `user_id`, `action`, `old_value`, `new_value`).
-*   **Risco:** Falha na integridade da trilha de auditoria.
+    *   Módulo de Auth (JWT + Redis para sessões).
+    *   Middleware de **Audit Trail** (intercepta todas as operações de escrita).
+    *   Configuração do PostgreSQL com particionamento para tabelas de logs.
+*   **Risco:** Falha na implementação do RBAC granular (acesso indevido a dados clínicos).
 
-#### Fase 2: Ciclo Assistencial Core (Sprint 3-6)
-*   **Objetivo:** Operacionalizar a jornada do paciente (Urgência e Internamento).
+#### Fase 2: Ciclo Assistencial (Core Clínico)
+*   **Objetivo:** Implementar a jornada do paciente (Urgência e Internamento).
 *   **Entregáveis:**
-    *   Máquinas de Estado para episódios (`ADMITIDO` -> `TRIAGEM` -> `ALTA`).
-    *   Módulo de gestão de camas (bloqueios de higienização).
-    *   Integração com Redis para painéis de senhas em tempo real.
+    *   Máquina de Estado para `EpisodioPaciente` (Triagem $\rightarrow$ Atendimento $\rightarrow$ Alta).
+    *   Módulo de Prescrição Médica (validação de interações).
+    *   Gestão de Leitos (bloqueios de higienização).
 *   **Risco:** Concorrência na alocação de leitos (resolver com transações ACID no Postgres).
 
-#### Fase 3: Logística e Suporte (Sprint 7-9)
-*   **Objetivo:** Implementar o fluxo de aprovação de materiais e medicamentos.
+#### Fase 3: Logística e Suporte (ERP Hospitalar)
+*   **Objetivo:** Automatizar o fluxo de materiais e compras.
 *   **Entregáveis:**
-    *   Workflow de requisição interna (Enfermeiro -> Farmácia/Armazém).
-    *   Regras de SoD: Bloqueio de funcionalidade para que quem solicita não aprove.
-    *   Integração com RabbitMQ para notificações de rutura de stock.
-*   **Risco:** Rutura de stock crítica por falha na comunicação assíncrona.
+    *   Workflow de requisição interna (Enfermeiro $\rightarrow$ Farmácia/Armazém).
+    *   Motor de aprovação por alçadas (Regra de negócio configurável).
+    *   Integração com o módulo MDT para baixa automática de stock.
+*   **Risco:** Rutura de stock crítico por falha na integração entre módulos.
 
-#### Fase 4: Governação e BI (Sprint 10+)
-*   **Objetivo:** Dashboards gerenciais e conformidade.
+#### Fase 4: Governação e Observabilidade
+*   **Objetivo:** Auditoria, BI e monitorização proativa.
 *   **Entregáveis:**
-    *   Configuração do Data Mart para relatórios (Apache Superset).
-    *   Módulo de "Break-the-Glass" (acesso emergencial a dados sensíveis com alerta).
-    *   Relatórios de conformidade para Auditoria Interna.
+    *   Dashboard de KPIs (Superset).
+    *   Implementação de *Healthchecks* e alertas Prometheus.
+    *   Relatórios de conformidade para a Auditoria Interna.
 
 ---
 
-### 3. Matriz de Responsabilidades Técnicas
+### 3. Responsabilidades por Módulo
 
-| Módulo | Stack Principal | Responsabilidade Técnica |
+| Módulo | Responsável Técnico | Regra Crítica |
 | :--- | :--- | :--- |
-| **Core Clínico** | Node.js/Fastify | Garantir transações atómicas em prescrições. |
-| **RBAC/Segurança** | TypeScript | Implementar decorators de autorização por perfil. |
-| **Auditoria** | PostgreSQL/JSONB | Garantir imutabilidade dos logs de auditoria. |
-| **Mensageria** | RabbitMQ | Garantir entrega de alertas de SLA (UCI/Bloco). |
-| **Observabilidade** | Prometheus/Grafana | Monitorizar latência de APIs e saúde do banco. |
+| **Auth/Audit** | Arquiteto de Segurança | Imutabilidade dos logs de auditoria. |
+| **Assistencial** | Backend Dev (Python/Node) | Bloqueio de alta sem registo clínico. |
+| **Logística** | Backend Dev (Python/Node) | Segregação de funções (SoD) na compra. |
+| **Infra/DevOps** | Engenheiro DevOps | Alta disponibilidade (Load Balancer). |
 
 ---
 
 ### 4. Riscos Técnicos e Mitigação
 
-1.  **Concorrência de Dados (Leitos/Stocks):**
-    *   *Mitigação:* Utilizar bloqueios pessimistas (`SELECT FOR UPDATE`) no PostgreSQL para operações críticas de alocação de recursos físicos.
-2.  **Performance em Consultas Complexas:**
-    *   *Mitigação:* Implementar *Read Replicas* para relatórios de BI e utilizar índices parciais em tabelas de auditoria.
-3.  **Indisponibilidade do Sistema:**
-    *   *Mitigação:* Estratégia de *Backend Stateless* com Redis para sessões e Load Balancer (Nginx) para redundância de instâncias.
-4.  **Falha na Auditoria:**
-    *   *Mitigação:* O *Audit Trail* deve ser executado no nível da camada de persistência (Repository/DAO) para garantir que qualquer alteração no DB seja registada, independentemente da origem da chamada.
+1.  **Risco de Integridade (SoD):** O utilizador que solicita a compra pode aprovar a mesma.
+    *   *Mitigação:* Implementar *decorators* de autorização baseados em `user_role` que validam a segregação no nível da camada de serviço.
+2.  **Performance em Consultas Pesadas:** Relatórios de BI impactando o atendimento clínico.
+    *   *Mitigação:* Utilizar **Réplica de Leitura** do PostgreSQL dedicada ao módulo de Governação/BI.
+3.  **Indisponibilidade de Serviços Críticos:** Falha no sistema de prescrição.
+    *   *Mitigação:* Estratégia de *Circuit Breaker* nos serviços externos (MDT) e cache local no Redis para catálogos de medicamentos.
+4.  **Conformidade Legal:** Falha na trilha de auditoria.
+    *   *Mitigação:* Implementar o padrão *Transactional Outbox* para garantir que a ação de negócio e o log de auditoria sejam persistidos atomicamente.
 
 ---
 
-### 5. Critérios de Verificação (Checklist)
-*   [ ] **SoD:** O utilizador "Compras" não consegue aceder ao módulo de "Prescrição Médica".
-*   [ ] **Audit:** Cada alteração de estado no paciente gera um registo na tabela `logs_auditoria` com `correlation_id`.
-*   [ ] **Resiliência:** O sistema mantém-se operacional em modo leitura caso o serviço de mensageria (RabbitMQ) falhe temporariamente.
-*   [ ] **Segurança:** Acesso a dados de pacientes em estado crítico (Break-the-Glass) dispara alerta imediato para a Auditoria.
+### 5. Checklist de Verificação (Definition of Done)
+*   [ ] O log de auditoria regista o `correlation_id` e o `ip_origem`?
+*   [ ] A máquina de estado impede a transição para `ALTA_ADMINISTRATIVA` sem `ALTA_MEDICA`?
+*   [ ] O sistema de compras bloqueia o utilizador de aprovar a própria requisição?
+*   [ ] Os logs estão em formato JSON para ingestão no stack de observabilidade?
 
 ---
 
@@ -231,52 +229,45 @@ A organização do código deve refletir os domínios de negócio para facilitar
 
 _Modelo: gemini-3.1-flash-lite_
 
-Como Agente de Garantia de Qualidade (QA), apresento o plano de testes estruturado para o Sistema de Gestão Hospitalar (HIS), alinhado com a arquitetura de monólito modular e as regras de negócio críticas definidas.
+Como responsável pela Garantia de Qualidade (QA), apresento o plano de testes estruturado para o Sistema de Gestão Hospitalar (HIS), focado na integridade transacional, conformidade RBAC e fluxos críticos de atendimento.
 
 ---
 
-### 1. Plano de Testes Unitários (Nível de Componente)
-**Objetivo:** Validar a lógica de negócio isolada (regras de transição, cálculos de dosagem, validações de RBAC).
+### 1. Plano de Testes Unitários (Backend - Spring Boot/Node.js)
+**Objetivo:** Validar a lógica de negócio isolada e a integridade das máquinas de estado.
 
-*   **Comandos de Execução:**
-    *   `mvn test` (Java/Spring Boot) ou `npm run test` (Node.js/NestJS).
-*   **Critérios de Conclusão:**
-    *   Cobertura de código mínima de 80% em módulos críticos (Máquinas de Estado, Validação de Prescrições).
-    *   Zero falhas em testes de lógica de "Break-the-Glass" (acesso de emergência).
-    *   Sucesso na validação de regras de cálculo de dosagem medicamentosa.
+*   **Comandos/Cenários:**
+    *   `test_state_machine_transition`: Validar que um episódio de urgência não transita de `AGUARDANDO_TRIAGEM` diretamente para `ALTA_MEDICA` sem passar por `EM_ATENDIMENTO`.
+    *   `test_rbac_permission_check`: Verificar se um utilizador com perfil `Enfermeiro` recebe erro 403 ao tentar aceder a endpoints de `Financeiro/Contabilidade`.
+    *   `test_medication_dosage_logic`: Validar cálculos de dosagem e alertas de interação medicamentosa contra o catálogo CID-10/Farmacopeia.
+*   **Critério de Conclusão:** 100% de cobertura nos serviços de domínio (Core Business) e mutação de código > 80%.
 
-### 2. Plano de Testes de Integração (Nível de Módulo)
-**Objetivo:** Validar a comunicação entre domínios (ex: Prescrição Médica -> Farmácia -> Stock) e a persistência de dados.
+### 2. Plano de Testes de Integração
+**Objetivo:** Validar a comunicação entre módulos e a persistência de dados (PostgreSQL/RabbitMQ).
 
-*   **Comandos de Execução:**
-    *   `docker-compose up -d` (subir infraestrutura de suporte: Postgres, RabbitMQ, Redis).
-    *   `mvn verify` ou `npm run test:integration`.
-*   **Critérios de Conclusão:**
-    *   **Consistência:** A baixa de stock deve ocorrer atomicamente com a administração de medicamentos.
-    *   **Mensageria:** Eventos de `AltaMedicaRegistada` devem disparar corretamente o alerta para `HigienizacaoLeito` via RabbitMQ.
-    *   **Auditoria:** Cada transação financeira ou alteração clínica deve gerar um registo na tabela de `AuditTrail` com os metadados exigidos (ID, Perfil, IP).
+*   **Comandos/Cenários:**
+    *   `test_event_driven_alta`: Disparar evento `AltaMedicaRegistada` e verificar se o sistema cria automaticamente as tarefas de `HigienizacaoLeito` e `AltaAdministrativa`.
+    *   `test_transactional_outbox`: Simular falha na rede durante o envio de mensagem ao RabbitMQ e verificar se o padrão *Outbox* garante a re-tentativa após normalização.
+    *   `test_audit_trail_persistence`: Executar uma alteração de prescrição e verificar se o registo na tabela de auditoria contém `utilizador_id`, `timestamp` e `dados_anteriores` corretos.
+*   **Critério de Conclusão:** Zero falhas em fluxos assíncronos e integridade referencial mantida em todas as transações ACID.
 
-### 3. Plano de Testes de Aceitação (Critérios do Scrum Master)
-**Objetivo:** Validar se o sistema cumpre os requisitos funcionais e as restrições de segurança (RBAC/ABAC).
+### 3. Plano de Testes de Aceitação (Scrum Master)
+**Objetivo:** Validar se o software cumpre os critérios de negócio definidos nas especificações.
 
-*   **Comandos de Execução:**
-    *   Execução de scripts de BDD (Behavior Driven Development) via Cucumber ou Cypress: `npx cypress run`.
-*   **Critérios de Conclusão (Checklist):**
-    *   **Segregação de Funções (SoD):** O utilizador com perfil "Compras" não consegue aprovar o próprio orçamento.
-    *   **Fluxo de Urgência:** O sistema permite a abertura de "Paciente Desconhecido" e a posterior fusão de prontuários.
-    *   **Bloqueios de Fluxo:** O sistema impede a alta administrativa sem o registo prévio de `Alta Médica` ou `Óbito`.
-    *   **Observabilidade:** Verificação de que logs estruturados (JSON) contêm o `correlation_id` para rastreio de requisições.
+*   **Cenários de Aceitação (User Stories):**
+    *   **Fluxo "Break-the-Glass":** O sistema deve permitir acesso a prontuário restrito em emergência, disparando um alerta imediato para a Auditoria Interna.
+    *   **Segregação de Funções (SoD):** O utilizador que solicita a compra (Compras) não deve possuir permissão para aprovar o empenho financeiro (Finanças).
+    *   **Ciclo de Leito:** O sistema deve bloquear a alocação de um leito se o status for `AGUARDANDO_HIGIENIZACAO` até que o serviço de limpeza confirme a conclusão.
+*   **Critério de Conclusão:** Aprovação formal do Scrum Master em todos os cenários de "Caminho Feliz" e "Caminho de Exceção" (Edge Cases).
+
+### 4. Checklist de Reporte de Bugs
+Antes de qualquer envio para produção, os bugs devem ser reportados com:
+1.  **ID do Episódio/Transação:** Rastreabilidade via `correlation_id`.
+2.  **Passos para Reprodução:** Sequência exata de estados da máquina de estados.
+3.  **Impacto:** Se afeta a segurança do paciente (crítico) ou apenas usabilidade (baixo).
+4.  **Evidência:** Log estruturado (JSON) capturado pelo Prometheus/Grafana.
 
 ---
-
-### 4. Protocolo de Reporte de Bugs
-Qualquer falha detetada deve ser reportada seguindo o padrão:
-1.  **ID do Episódio/Fluxo:** (ex: Fluxo A - Urgência).
-2.  **Passos para Reprodução:** (Comandos ou ações na UI).
-3.  **Comportamento Esperado:** (Conforme especificação funcional).
-4.  **Comportamento Obtido:** (Erro observado).
-5.  **Evidência:** (Log JSON ou screenshot do erro).
-
-**Nota:** Nenhuma funcionalidade transitará para o ambiente de produção sem a aprovação explícita do Scrum Master, validada contra estes critérios de aceitação.
+**Nota:** Este plano deve ser executado via pipeline de CI (GitHub Actions), onde cada *push* dispara a suíte de testes unitários e de integração, bloqueando o *merge* caso os critérios de conclusão não sejam atingidos.
 
 ---
